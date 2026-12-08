@@ -3,7 +3,7 @@
 <head>
 <base target="_top">
 <meta charset="utf-8">
-<meta name="fh-build" content="289">
+<meta name="fh-build" content="290">
 <meta name="fh-ui" content="v2">
 <meta name="robots" content="noindex, nofollow">
 <title>Fragrance Hub Showroom</title>
@@ -1307,7 +1307,7 @@ header .row .btn.small{min-height:38px}
       <div class="ivlegend" aria-label="شرح العنوان · Adresse"><div><b>A</b><span>الصف</span><small>Reihe</small></div><div><b>03</b><span>الرف</span><small>Regal</small></div><div><b>4</b><span>الطابق</span><small>Ebene · 1 = unten</small></div><div><b>2</b><span>المكان</span><small>Fach · 1 = links</small></div></div>
       <div class="ivtop">
         <div class="ivprog"><b id="iv-prog">–</b> <span class="hint" id="iv-since"></span><div class="ivbar"><i id="iv-bar"></i></div></div>
-        <select id="iv-show" aria-label="عرض · Anzeige"><option value="all">الكل · Alle</option><option value="open">غير معدود · Offen</option><option value="done">تم العد · Gezählt</option><option value="diff">فيه فرق · Differenz</option></select>
+        <select id="iv-show" aria-label="عرض · Anzeige"><option value="all">الكل · Alle</option><option value="open">غير معدود · Offen</option><option value="done">تم العد · Gezählt</option><option value="diff">فيه فرق · Differenz</option><option value="neg">رصيد سالب · Negativ</option></select>
         <button class="btn small" id="iv-new">بدء جرد جديد<span class="de">Neue Inventur starten</span></button>
       </div>
       <input type="search" id="iv-q" autocomplete="off" placeholder="بحث: كود، اسم أو مكان · Suche: Code, Name oder Fach (z. B. A03-4)" dir="auto" aria-label="بحث · Suche">
@@ -6281,6 +6281,8 @@ function ivLoad(force,silent){
   })().finally(()=>{ivLoading=null});
   return ivLoading;
 }
+/* Rest-Liste «رصيد سالب»: negativer Bestand – bleibt nach dem Zählen sichtbar (mit ✓), bis die Liste neu geladen wird */
+const ivNeg=x=>x.bestand<-0.0005||(ivDone(x)&&x.vorher!=null&&x.vorher<-0.0005);
 const ivDoneIn=(x,start)=>!!(x.gez&&start&&x.gez>=start);
 /* live: counts from other devices appear by themselves every 40 s while the list is open */
 setInterval(()=>{if(!document.hidden&&!$('view-inv').hidden&&inv.loaded&&!ivQ.length&&!ivQBusy)ivLoad(true,true)},40000);
@@ -6292,7 +6294,8 @@ function ivStands(){
 function ivFiltered(){
   const show=$('iv-show').value,q=fold($('iv-q').value.trim()),words=q.split(/\s+/).filter(Boolean);
   return inv.items.filter(x=>{
-    if(!words.length&&ivStand!=null&&ivStand!=='*'&&(ivStandOf(x.platz)||'—')!==ivStand)return false;
+    if(show==='neg'){if(!ivNeg(x))return false}   /* Negativ-Liste: alle Regale, nach Fach sortiert */
+    else if(!words.length&&ivStand!=null&&ivStand!=='*'&&(ivStandOf(x.platz)||'—')!==ivStand)return false;
     if(show==='open'&&ivDone(x))return false;if(show==='done'&&!ivDone(x))return false;
     if(show==='diff'&&!(ivDone(x)&&x.vorher!=null&&Math.abs(x.vorher-x.gezMenge)>0.0005))return false;
     if(words.length){const k=fold(x.platz+' '+x.code+' '+x.title+' '+x.orig+' '+x.tier);return words.every(w=>k.includes(w))}
@@ -6311,6 +6314,7 @@ function ivRender(){
   box.append(mk('*','الكل',cnt+' ✓',false,'Alle'));
   st.forEach(([s,o])=>box.append(mk(s,s==='—'?'بدون مكان':s,s==='—'?(inv.start?o.d:0)+' ✓':(inv.start?o.d:0)+'/'+o.n,s!=='—'&&inv.start&&o.d===o.n,s==='—'?'ohne Fach':'')));
   const sel=box.querySelector('.on');if(sel)try{sel.scrollIntoView({inline:'center',block:'nearest'})}catch(e){}
+  {const o=$('iv-show').querySelector('option[value=neg]');if(o){const n=inv.items.filter(x=>x.bestand<-0.0005).length;o.textContent='رصيد سالب · Negativ ('+n+')'}}
   const list=$('iv-list');list.textContent='';
   if(!inv.loaded){list.append(el('p','hint','جاري التحميل… · Wird geladen…'));return}
   const rows=ivFiltered();
