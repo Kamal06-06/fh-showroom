@@ -3,7 +3,7 @@
 <head>
 <base target="_top">
 <meta charset="utf-8">
-<meta name="fh-build" content="288">
+<meta name="fh-build" content="289">
 <meta name="fh-ui" content="v2">
 <meta name="robots" content="noindex, nofollow">
 <title>Fragrance Hub Showroom</title>
@@ -5762,8 +5762,11 @@ function makeDb(){
     async add(o){if(n==='lists'){try{o=logAdd(o)}catch(e){}}const id=newId(),d=JSON.parse(JSON.stringify(o));(store[n]=store[n]||[]).push({id,d});persist(n);setTimeout(()=>emit(n),0);
       enqueue({op:'add',n,id,json:JSON.stringify(o),fs:fsW(n,id,o,'add')});return {id}}};return q};
   return {collection,refresh,loaded,pull,flush,dot,fsStart,pending:()=>box.length,doc(path){const a=path.split('/');return {
-    async update(o){const r=(store[a[0]]||[]).find(x=>x.id===a[1]);if(a[0]==='lists'){try{o=logPatch(r&&r.d,o)}catch(e){}}if(r){Object.assign(r.d,JSON.parse(JSON.stringify(o)));persist(a[0]);setTimeout(()=>emit(a[0]),0)}
-      enqueue({op:'update',n:a[0],id:a[1],json:JSON.stringify(o),fs:fsW(a[0],a[1],o,'update')})},
+    async update(o){const r=(store[a[0]]||[]).find(x=>x.id===a[1]);if(a[0]==='lists'){try{o=logPatch(r&&r.d,o)}catch(e){}}
+      /* Versionsstempel: der Server erkennt so, ob ein anderes Gerät inzwischen geändert hat (Konflikt → Verlauf + Meldung) */
+      const bv=(r&&r.d&&r.d._v)||'';o=Object.assign({},o,{_v:Date.now().toString(36)+'.'+String(DEV.id||'').slice(0,12)});
+      if(r){Object.assign(r.d,JSON.parse(JSON.stringify(o)));persist(a[0]);setTimeout(()=>emit(a[0]),0)}
+      enqueue({op:'update',n:a[0],id:a[1],json:JSON.stringify(Object.assign({_bv:bv},o)),fs:fsW(a[0],a[1],o,'update')})},
     async delete(){store[a[0]]=(store[a[0]]||[]).filter(x=>x.id!==a[1]);persist(a[0]);setTimeout(()=>emit(a[0]),0);
       enqueue({op:'del',n:a[0],id:a[1],fs:fsW(a[0],a[1],null,'del')})}}}};
 }
