@@ -3,7 +3,7 @@
 <head>
 <base target="_top">
 <meta charset="utf-8">
-<meta name="fh-build" content="292">
+<meta name="fh-build" content="293">
 <meta name="fh-ui" content="v2">
 <meta name="robots" content="noindex, nofollow">
 <title>Fragrance Hub Showroom</title>
@@ -2498,7 +2498,7 @@ function newOrder(){
 }
 function setEditing(l){
   editing=l?{id:l.id,customer:l.customer,v:l.v!==undefined?l.v:(l._v||'')}:null;LS.set('edit3',editing);
-  $('editbar').hidden=!editing;$('edit-txt').textContent=editing?'تعديل طلب: '+editing.customer+' — أضف أو أنقص (−) أو احذف (×) الأصناف ثم احفظ':'';
+  $('editbar').hidden=!editing;$('edit-txt').textContent=editing?'✎ أنت تعدّل طلباً موجوداً: '+editing.customer+' — أضف أو أنقص (−) أو احذف (×) الأصناف ثم احفظ':'';
   $('send').textContent=editing?'حفظ التعديلات على الطلب':'إرسال إلى المستودع';
 }
 function editList(l){
@@ -4519,7 +4519,7 @@ function buildCard(l,full){
       if(!armed){armed=1;del.textContent='اضغط مرة ثانية لتأكيد الحذف';setTimeout(()=>{armed=0;del.textContent='حذف الطلب (ملغى)'},4000);return}
       del.disabled=true;try{await db.doc('lists/'+l.id).delete()}catch(e){del.disabled=false;del.textContent='لم يُحذف: '+(e.message||e.code||e)}
     };
-    const add=el('button','btn','✎ تعديل الطلب (إضافة / تنقيص / حذف)');add.onclick=()=>editList(l);
+    const add=el('button','btn','✎ تعديل الطلب (إضافة / تنقيص / حذف)');add.onclick=()=>{const me=WHO()||'',von=l.by||'';if(!confirm('فتح طلب «'+(l.customer||'')+'» للتعديل'+(von&&von!==me?' — أنشأه '+von:'')+'؟\nالتعديلات لا تُحفظ إلا بعد الضغط على «حفظ التعديلات».'))return;editList(l)};
     const clb=el('button','btn','↩︎ مرتجع / شكوى');clb.onclick=()=>claimForm(l);dmb.append(clb);
     const br=el('div','row grow');br.append(add);if(isAdmin())br.append(del);dmb.append(br);dm.append(dmb);c.append(dm);
     const body=el('div','obody');while(h.nextSibling)body.append(h.nextSibling);c.append(body);
