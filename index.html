@@ -3,7 +3,7 @@
 <head>
 <base target="_top">
 <meta charset="utf-8">
-<meta name="fh-build" content="291">
+<meta name="fh-build" content="292">
 <meta name="fh-ui" content="v2">
 <meta name="robots" content="noindex, nofollow">
 <title>Fragrance Hub Showroom</title>
@@ -1588,7 +1588,7 @@ function goHome(){
 }
 $('tab-home').onclick=goHome;$('tab-homebtn').onclick=goHome;
 document.querySelectorAll('.hlogo').forEach(x=>{x.onclick=goHome;x.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();goHome()}}});
-$('h-new').onclick=()=>{tab('new');$('cust').focus()};
+$('h-new').onclick=()=>newOrder();
 $('h-wh').onclick=()=>{focusId=null;focusCust=null;onlyDone=false;tab('wh');renderLists()};
 $('h-lg').onclick=()=>{tab('lg');$('lg-q').focus()};
 $('h-acc').onclick=()=>{drawer(false);tab('acc')};
@@ -2021,7 +2021,7 @@ function renderDrawer(){
     b.append(payBadge(l));b.onclick=()=>{drawer(false);openOrder(l.id)};box.append(b);
   });
 }
-$('tab-new').onclick=()=>tab('new'); $('tab-wh').onclick=()=>{focusId=null;focusCust=null;onlyDone=false;drawer(false);tab('wh');renderLists()};
+$('tab-new').onclick=()=>newOrder(); $('tab-wh').onclick=()=>{focusId=null;focusCust=null;onlyDone=false;drawer(false);tab('wh');renderLists()};
 
 /* ---------- label tile ---------- */
 /* editable cart row (new order) */
@@ -2484,8 +2484,20 @@ function renderItems(){
 }
 function resetDraft(){try{reqClear()}catch(e){}try{setEditOffer(null)}catch(e){}try{$('cphone').value='';$('cemail').value=''}catch(e){}$('clp-addr').value='';$('cust-no').textContent='';draft={pay0:{s:'open',m:'',a:''},src:'',lief:'',pakete:1,dhlAdr:null,cust:'',note:'',rabatt:0,rabattFix:0,versand:0,kg:false,items:[],street:'',city:'',country:'DE',phone:'',email:''};$('cust').value='';$('versand').value='';$('rabscope').value='all';$('kgprice').checked=false;$('kg-st').textContent='';$('street').value='';setCityUI('');$('country').value='DE';showLang();$('note').value='';$('rab').value='';$('rabfix').value='';saveDraft();renderItems();showLogo()}
 $('clear').onclick=resetDraft;
+/* „طلب جديد“ darf nie still in einem offenen Bearbeitungsmodus landen (z. B. Auftrag eines Kollegen) – erst fragen */
+function newOrder(){
+  const ed=editing||editOffer;
+  if(!ed){tab('new');try{$('cust').focus()}catch(e){}return}
+  openSheet('➕ طلب جديد',b=>{
+    b.append(el('p','hint',(editing?'أنت في وضع تعديل طلب «':'أنت في وضع تعديل عرض سعر «')+(ed.customer||'')+'» ولم تُحفظ التعديلات بعد.'));
+    const row=el('div','row grow');
+    const c=el('button','btn big','✎ متابعة التعديل');c.onclick=()=>{closeSheet();tab('new')};
+    const n=el('button','btn primary big','➕ طلب جديد');n.onclick=()=>{closeSheet();setEditing(null);try{setEditOffer(null)}catch(e){}resetDraft();tab('new');try{$('cust').focus()}catch(e){}};
+    row.append(c,n);b.append(row);
+    b.append(el('p','hint','«طلب جديد» يلغي التعديل غير المحفوظ على هذا الجهاز فقط – الطلب الأصلي لا يتغيّر.'))});
+}
 function setEditing(l){
-  editing=l?{id:l.id,customer:l.customer}:null;LS.set('edit3',editing);
+  editing=l?{id:l.id,customer:l.customer,v:l.v!==undefined?l.v:(l._v||'')}:null;LS.set('edit3',editing);
   $('editbar').hidden=!editing;$('edit-txt').textContent=editing?'تعديل طلب: '+editing.customer+' — أضف أو أنقص (−) أو احذف (×) الأصناف ثم احفظ':'';
   $('send').textContent=editing?'حفظ التعديلات على الطلب':'إرسال إلى المستودع';
 }
@@ -4091,6 +4103,10 @@ $('send').onclick=async()=>{
   if(!db)return;
   {const miss=reqList('send').filter(x=>!x.ok);if(miss.length){reqShowErr(miss);sendStatus('⚠️ أكمل البيانات المطلوبة ('+miss.length+') قبل الإرسال إلى المستودع.',true);return}}
   {const w=preCheck();if(w.length&&!(await confirmChecks(w,'الإرسال')))return}
+  /* Auftrag wurde von jemand anderem geändert, seit er hier zum Bearbeiten geöffnet wurde → nicht still überschreiben */
+  if(editing){const cur=lists.find(x=>x.id===editing.id),dv=String(DEV.id||'').slice(0,12);
+    if(cur&&editing.v&&cur._v&&cur._v!==editing.v&&String(cur._v).split('.')[1]!==dv){
+      const ok=await confirmChecks([{t:'عدّل '+(cur._vu||cur.editedBy||'شخص آخر')+' هذا الطلب بعد أن فتحته أنت للتعديل.',d:'الحفظ يستبدل أصناف الطلب بنسختك ويعيد التحضير من البداية. الأفضل: ألغِ التعديل وافتح الطلب من جديد.'}],'الحفظ');if(!ok)return}}
   $('send').disabled=true;
   const offId=editOffer&&editOffer.id,offAt=editOffer&&editOffer.at,was0=!!editing;
   const rec={customer:draft.cust.trim(),note:(draft.note||'').trim(),rabatt:+draft.rabatt||0,rabattFix:+draft.rabattFix||0,versand:+draft.versand||0,rabScope:draft.rabScope||'all',kg:!!draft.kg,clpAddr:(draft.clpAddr||'').trim(),clpLogo:draft.clpLogo||'',street:(draft.street||'').trim(),city:(draft.city||'').trim(),country:draft.country||'DE',phone:(draft.phone||'').trim(),email:(draft.email||'').trim(),lief:draft.lief||'',src:draft.src||(draft.lief==='pickup'?'showroom':''),pakete:Math.max(1,+draft.pakete||1),dhlAdr:draft.lief==='pickup'?null:(draft.dhlAdr||null),items:draft.items,status:'new',at:Date.now()};
@@ -5425,7 +5441,7 @@ function kkOpen(g0){if(kkFor!==g0.key){kkFor=g0.key;kkTab='ov'}openSheet('👤 �
   b.append(hd);
   /* Aktionen: eine Hauptaktion, Rest als ruhige Knöpfe */
   const act=el('div','kp-act'),A=(t,f,cls,ic)=>{const x=el('button','btn'+(cls?' '+cls:''));if(ic)x.append(ico(ic));x.append(t);x.onclick=f;act.append(x);return x};
-  if(can('new'))A('طلب جديد',()=>{closeSheet(true);try{if(draft.items.length&&draft.cust&&draft.cust!==g.name&&!confirm('في الطلب الحالي أصناف للعميل «'+draft.cust+'». استبدال العميل؟'))return}catch(e){}tab('new');const cc=findCust(g.name);if(cc)pickCust(cc);else{$('cust').value=g.name;draft.cust=g.name;saveDraft();showCust()}},'primary','doc');
+  if(can('new'))A('طلب جديد',()=>{closeSheet(true);if(editing||editOffer){if(!confirm('أنت تعدّل حالياً «'+((editing||editOffer).customer||'')+'». إلغاء التعديل غير المحفوظ وبدء طلب جديد؟'))return;setEditing(null);try{setEditOffer(null)}catch(e){}resetDraft()}try{if(draft.items.length&&draft.cust&&draft.cust!==g.name&&!confirm('في الطلب الحالي أصناف للعميل «'+draft.cust+'». استبدال العميل؟'))return}catch(e){}tab('new');const cc=findCust(g.name);if(cc)pickCust(cc);else{$('cust').value=g.name;draft.cust=g.name;saveDraft();showCust()}},'primary','doc');
   if(seeAcc&&g.open>0.004)A('تسجيل دفعة',()=>kkPay(g),'','cash');
   if(c.phone){const a=el('a','btn');a.append(ico('chat'),'واتساب');a.href=custWa(c.phone);a.target='_blank';a.rel='noopener';act.append(a)}
   if(c.email){const a=el('a','btn');a.append(ico('mail'),'إيميل');a.href='mailto:'+c.email;act.append(a)}
