@@ -3,7 +3,7 @@
 <head>
 <base target="_top">
 <meta charset="utf-8">
-<meta name="fh-build" content="294">
+<meta name="fh-build" content="295">
 <meta name="fh-ui" content="v2">
 <meta name="robots" content="noindex, nofollow">
 <title>Fragrance Hub Showroom</title>
@@ -2136,20 +2136,20 @@ function capSrc(title,variant){const nrm=x=>fold(x).replace(/[^a-z0-9]+/g,'-').r
 const setSrc=sku=>{const m=/^(SET-[A-Z]{3}-\d{3}-[A-Z]{1,3}-[SO])-(M|K\d+)$/.exec(String(sku||'').trim().toUpperCase());return m?'konfig/set-mini/'+m[1]+'.webp':''};
 /* Arabische Kurzbeschreibung nur für Mitarbeiter (nicht in Kunden-PDFs): was genau zusammengestellt werden muss */
 const AR_SHAPE={kugel:'كروي',polo:'بولو',ribbed:'مضلّع',holz:'خشبي',zen:'زِن',eckig:'مربّع',zylinder:'أسطواني'};
-const AR_COL=[['weiss-gold','أبيض وذهبي'],['schwarz-gold','أسود وذهبي'],['schwarz-matt','أسود مطفي'],['schwarz-glaenzend','أسود لامع'],['schwarz-glanzend','أسود لامع'],['dunkelbraun','بني غامق'],['natur','خشب فاتح'],['silber','فضي'],['gold','ذهبي'],['weiss','أبيض'],['schwarz','أسود'],['glanz','لامع'],['matt','مطفي']];
+const AR_COL=[['weiss-gold','أبيض وذهبي'],['schwarz-gold','أسود وذهبي'],['schwarz-matt','أسود غير لامع'],['schwarz-glaenzend','أسود لامع'],['schwarz-glanzend','أسود لامع'],['dunkelbraun','بني غامق'],['natur','خشب فاتح'],['silber','فضي'],['gold','ذهبي'],['weiss','أبيض'],['schwarz','أسود'],['glanz','لامع'],['matt','غير لامع']];
 function arCap(seg,title){const n=fold(seg).replace(/[^a-z0-9]+/g,'-');const sh=Object.keys(AR_SHAPE).find(k=>n.includes(k))||(/zen/i.test(title||'')?'zen':'');
   let rest=n;sh&&(rest=rest.replace(sh,''));const c=AR_COL.find(([k])=>new RegExp('(^|-)'+k+'(-|$)').test(rest));const cn=c?(sh==='holz'&&c[0]==='natur'?'فاتح':c[1]):'';return 'غطاء'+(sh?' '+AR_SHAPE[sh]:'')+(cn?' '+cn:'')}
 function arDesc(title,variant){const t=String(title||''),v=String(variant||''),ft=fold(t),segs=v.split(' / ').map(x=>x.trim());
   const sq=splitQ(v),qs=sq?sq.q:'';let pack='';
-  {const m=/^Karton\s*à\s*(\d+)/i.exec(qs),n=/^(\d[\d.]*)\s*St/i.exec(qs);if(/^muster/i.test(qs))pack='قطعة واحدة';else if(m)pack='كرتون = '+m[1]+(/set\s*nach\s*wahl/i.test(t)?' سِت':' قطعة');else if(n)pack='العبوة: '+n[1]+' قطعة'}
+  {const m=/^Karton\s*à\s*(\d+)/i.exec(qs),n=/^(\d[\d.]*)\s*St/i.exec(qs);if(/^muster/i.test(qs))pack='قطعة واحدة';else if(m)pack='كرتون = '+m[1]+(/set\s*nach\s*wahl/i.test(t)?' طقماً':' قطعة');else if(n)pack='العبوة: '+n[1]+' قطعة'}
   let what='';
   if(/set\s*nach\s*wahl/i.test(t)){const cs=segs.find(x=>/kappe|kugel|polo|ribbed|holz|eckig|zylinder|^gold$|schwarz|weiss|weiß/i.test(x)&&!/spr(ü|u)hkopf/i.test(x)&&!(sq&&x===sq.q))||'';
     const noCap=/ohne\s*kappe/i.test(cs),spr=segs.some(x=>/^mit\s*spr/i.test(x));
-    what=noCap?'زجاجة + بخاخ فقط (بدون غطاء)':spr?'زجاجة + بخاخ + '+arCap(cs,t):'زجاجة + '+arCap(cs,t)+' (بدون بخاخ)'}
+    what=noCap?'زجاجة + رأس بخّاخ (بدون غطاء)':spr?'زجاجة + رأس بخّاخ + '+arCap(cs,t):'زجاجة + '+arCap(cs,t)+' (بدون رأس بخّاخ)'}
   else if(/parf(ü|u)mkappe|^kappe/i.test(ft)||/kappe\s*\(/i.test(t)){const cs=segs.filter(x=>!(sq&&x===sq.q)).join(' ');what=arCap(t+' '+cs,t)+' فقط'}
-  else if(/spr(ü|u)hkopf|zerst(ä|a)uber|pumpe/i.test(t)&&!/flakon|flasche|ml\b/i.test(t.replace(/spr(ü|u)hkopf.*$/i,'')))what='بخاخ فقط';
-  else if(/mit\s*spr(ü|u)hkopf\s*(&|und)\s*kappe/i.test(t)){const cs=segs.filter(x=>!(sq&&x===sq.q)).join(' ');const c=AR_COL.find(([k])=>new RegExp('(^|-)'+k+'(-|$)').test(fold(cs).replace(/[^a-z0-9]+/g,'-')));what='زجاجة + بخاخ + غطاء'+(c?' '+c[1]:'')}
-  else if(/crimp|nur\s*flasche/i.test(t))what='زجاجة فقط (بدون بخاخ وبدون غطاء)';
+  else if(/spr(ü|u)hkopf|zerst(ä|a)uber|pumpe/i.test(t)&&!/flakon|flasche|ml\b/i.test(t.replace(/spr(ü|u)hkopf.*$/i,'')))what='رأس بخّاخ فقط';
+  else if(/mit\s*spr(ü|u)hkopf\s*(&|und)\s*kappe/i.test(t)){const cs=segs.filter(x=>!(sq&&x===sq.q)).join(' ');const c=AR_COL.find(([k])=>new RegExp('(^|-)'+k+'(-|$)').test(fold(cs).replace(/[^a-z0-9]+/g,'-')));what='زجاجة + رأس بخّاخ + غطاء'+(c?' '+c[1]:'')}
+  else if(/crimp|nur\s*flasche/i.test(t))what='زجاجة فقط (بدون رأس بخّاخ وبدون غطاء)';
   else if(/roll-?on/i.test(t))what='زجاجة رول-أون';
   return [what,pack].filter(Boolean).join(' · ')}
 /* Lagerbestand beim Auftrag: gleicher Schlüssel/Menge wie Lager.gs (Öl CODE|S/P/E in kg, Flakon-Modell ohne Stückzahl-Endung in Stück, Alkohol in L).
@@ -2876,6 +2876,19 @@ function setView(items){const gs=setGroups(items),done=new Set(),out=[];(items||
 function setTierFor(it,k){const p=(catalog||[]).find(p=>!p.oil&&p.t===it.t);if(!p)return null;const rows=p.v.filter(v=>String(v[1]||'')===String(it.sku||'')&&/karton/i.test(v[0]));
   const fit=v=>{const t=String(v[0]);let m=/ab\s*(\d+)\s*Karton/i.exec(t);if(m)return k>=+m[1];m=/(\d+)\s*[–-]\s*(\d+)\s*Karton/i.exec(t);if(m)return k>=+m[1]&&k<=+m[2];m=/·\s*(\d+)\s*Karton\b/i.exec(t);if(m)return k===+m[1];return false};
   return rows.find(fit)||null}
+/* Set als EINE Position: Arabische Kurzbeschreibung, Menge und Preis je Set (für Entwurf UND Auftrag-Bearbeiten) */
+function setAr(g){const sp=g.parts.filter(x=>x.st.role==='sp'),cp=g.parts.filter(x=>x.st.role==='cap');
+  const SC={GO:'ذهبي',SI:'فضي',SW:'أسود',WS:'أبيض'},spc=x=>SC[(/-([A-Z]{2})$/.exec(String(x.sku||x.code||'').toUpperCase())||[])[1]]||String(x.size||'').replace(/^.*·\s*/,'');
+  const a=[sp.length?'الرأس البخّاخ: '+sp.map(x=>spc(x)+(sp.length>1?' ×'+x.q:'')).join('، '):'بدون رأس بخّاخ',
+    cp.length?'الغطاء: '+cp.map(x=>arCap(String(x.t||'')+' '+String(x.size||''),x.t).replace(/^غطاء\s*/,'')+(cp.length>1?' ×'+x.q:'')).join('، '):'بدون غطاء'];return a.join(' · ')}
+function setScale(g,sets){const f=g.fl;if(!f)return false;const st=f.st;if(sets===g.n||sets<1)return false;const ratio=sets/g.n;
+  if(st.kart){const k=Math.max(1,Math.round(sets/st.k));sets=k*st.k;f.q=k;const v=setTierFor(f,k);if(v){f.size=v[0];if(!st.manP)f.price=pnum(v[2])}}else f.q=sets;
+  g.parts.forEach(x=>{if(x===f)return;if(x.st.role==='sp')x.q=sets});
+  const caps=g.parts.filter(x=>x.st.role==='cap');if(caps.length===1)caps[0].q=sets;else if(caps.length>1){let left=sets;caps.forEach((c,i)=>{c.q=i===caps.length-1?left:Math.max(0,Math.round(c.q*ratio));left-=c.q})}
+  if(!st.manP)g.parts.forEach(x=>delete x._p0);st.n=sets;g.n=sets;return true}
+function setPerApply(g,per){const f=g.fl||g.parts[0],P=g.parts,n=g.n||1,r4=v=>Math.round(v*10000)/10000;P.forEach(x=>{if(x._p0==null)x._p0=x.price==null?0:+x.price});
+  const w0=P.reduce((a,x)=>a+(+x._p0||0)*(+x.q||0),0),list=w0/n,want=per*n;
+  P.forEach(x=>{x.price=w0>0?r4((+x._p0||0)*want/w0):(x===f?r4(want/(+x.q||1)):0);x.pm=1});f.st.manP=Math.abs(per-list)>0.004;if(!f.st.manP)P.forEach(x=>{x.price=x._p0;delete x.pm})}
 function setQty(g,dir){const f=g.fl;if(!f)return;const st=f.st,per=st.kart?st.k:1;let sets=Math.max(per,g.n+dir*per);if(sets===g.n)return;const ratio=sets/g.n;
   if(st.kart){const k=Math.round(sets/st.k);f.q=k;const v=setTierFor(f,k);if(v){f.size=v[0];if(!st.manP)f.price=pnum(v[2])}}else f.q=sets;
   g.parts.forEach(x=>{if(x===f)return;if(x.st.role==='sp')x.q=sets});
@@ -2933,10 +2946,9 @@ function setSnap(g){const f=g.fl;if(!f||!f.st||f.st.img||snapBusy[g.id]||IN_GAS)
   document.body.append(fr)}
 function setTile(g){const c=el('div','set-card'),h=el('div','set-h'),f=g.fl||g.parts[0];const im=(f.st&&f.st.img)||imgOf(f);if(!(f.st&&f.st.img))setTimeout(()=>setSnap(g),300);
   if(im){const i=mkImg(im,'');i.className='set-img';h.append(i)}
-  const tt=el('div','set-t');tt.append(el('b',null,g.lbl),el('div','set-d',g.d));h.append(tt);c.append(h);
-  const pr=el('div','set-p');pr.append(el('span',null,g.n.toLocaleString('de-DE')+' Sets × '+money(g.per)),el('b',null,money(g.tot)));c.append(pr);
-  const ul=el('div','set-parts');g.parts.forEach(x=>{const r=el('div');r.append(el('span',null,(x.st.role==='fl'?'🧴 ':x.st.role==='sp'?'💨 ':'🎩 ')+(x.st.role==='cap'?capNm(x):x.t.replace(/\s*–.*$/,''))),el('code',null,x.sku||x.code||''),el('span',null,x.st.role==='fl'&&f.st.kart?x.q+' Karton'+(kartonN(x)?' (à '+kartonN(x)+' Stk)':''):x.q.toLocaleString('de-DE')+' Stk'));ul.append(r)});c.append(ul);
-  const ac=el('div','set-ac'),mi=el('button','btn small','−'),pl=el('button','btn small','+'),lab=el('span','set-q',f.st&&f.st.kart?(f.q+' كرتون · '+g.n+' طقم'):(g.n+' طقم')),mx=el('button','btn small','🎨 ألوان مختلطة'),dl=el('button','btn small','🗑️'),pe=el('button','btn small','💶 تعديل السعر');
+  const tt=el('div','set-t');tt.append(el('b',null,g.lbl),arEl(setAr(g)));h.append(tt);c.append(h);
+  const pr=el('div','set-p');pr.append(el('span',null,g.n.toLocaleString('de-DE')+' طقماً × '+money(g.per)),el('b',null,money(g.tot)));c.append(pr);{const cd=el('div','set-d',g.parts.map(x=>x.sku||x.code).filter(Boolean).join(' · '));c.append(cd)}
+  const ac=el('div','set-ac'),mi=el('button','btn small','−'),pl=el('button','btn small','+'),lab=el('span','set-q',f.st&&f.st.kart?(g.n+' طقماً · '+f.q+' كرتون'):(g.n+' طقماً')),mx=el('button','btn small','🎨 توزيع ألوان الأغطية'),dl=el('button','btn small','🗑️'),pe=el('button','btn small','💶 تعديل السعر');
   [mi,pl,mx,dl,pe].forEach(b=>b.type='button');pe.onclick=()=>setPrice(g);mi.onclick=()=>setQty(g,-1);pl.onclick=()=>setQty(g,1);mx.onclick=()=>setMix(g);dl.onclick=()=>setDel(g);dl.title='حذف الطقم';
   if(!g.parts.some(x=>x.st.role==='cap'))mx.hidden=true;
   ac.append(mi,lab,pl,pe,mx,dl);c.append(ac);if(f.st&&f.st.manP){const m=el('div','set-man','✎ سعر معدَّل يدوياً');c.append(m)}return c}
@@ -4461,12 +4473,22 @@ function buildCard(l,full){
     const odb=el('div','odb');const chk=prepOf(l);const prog=el('div','prog');
     const upd=()=>{const k=items.filter((_,i)=>chk[i]).length;prog.textContent=k?('جُهّز '+k+' من '+items.length+' سطر'):'';};
     if(isReady(l))odb.append(el('div','readybar','✅ كل الأصناف جاهزة'+(l.readyBy?' · 👤 '+l.readyBy:'')+' — '+agoTxt(l.readyAt)));
-    const OIL='🧭 الزيوت حسب مسار المستودع · Öle nach Laufweg',REST='فوارغ وإكسسوارات · Flakons & Zubehör',grp={};
+    const OIL='🧭 الزيوت حسب مسار المستودع · Öle nach Laufweg',REST='فوارغ وإكسسوارات · Flakons & Zubehör',grp={},SGp=setGroups(items),seenP=new Set();
     items.forEach((i,ix)=>{const key=isOil(i)?OIL:REST;(grp[key]=grp[key]||[]).push([i,ix])});
     if(!done&&!isReady(l)&&grp[OIL]){const sb=el('button','btn primary','📷 تحضير بالمسح · Mit Scan prüfen');sb.onclick=()=>pickStart(l);odb.append(sb)}
     [OIL,REST].filter(k=>grp[k]).forEach(k=>{
-      odb.append(el('div','igrp',k+' · '+grp[k].reduce((s,x)=>s+qn(x[0]),0)));
+      odb.append(el('div','igrp',k+' · '+qnAll(grp[k].map(x=>x[0]))));
       grp[k].sort((a,b)=>k===OIL?(ivSortKey(itPlatz(a[0])).localeCompare(ivSortKey(itPlatz(b[0])))||String(a[0].t).localeCompare(String(b[0].t))):String(a[0].t).localeCompare(String(b[0].t))).forEach(([i,ix])=>{
+        if(i.st&&SGp.has(i.st.id)){const g=SGp.get(i.st.id);if(seenP.has(g.id))return;seenP.add(g.id);const f=g.fl||g.parts[0],all=()=>g.ix.every(j=>chk[j]);
+          const r=el('div','irow'+(all()?' ok':'')),cb=el('input');cb.type='checkbox';cb.checked=all();cb.title='تم تجهيزه';
+          cb.onchange=()=>{g.ix.forEach(j=>chk[j]=cb.checked);r.classList.toggle('ok',cb.checked);upd();if(prepSet(l,chk))beepOk()};
+          const q=el('div','iq'+(f.st.kart?' kt':''),g.n.toLocaleString('de-DE')+' طقماً'),mid=el('div');
+          {const src=(f.st&&f.st.img)||setSrc(f.sku||f.code)||imgOf(f);if(src)mid.append(mkImg(src,'ithumb'))}
+          mid.append(el('div','nm',g.lbl));{const d=el('div','cd',g.parts.map(x=>x.sku||x.code).filter(Boolean).join(' · '));d.dir='ltr';mid.append(d)}
+          mid.append(arEl(setAr(g)+(f.st.kart?' · '+(g.n/f.st.k)+' كرتون':'')));
+          const left=el('div');left.style.cssText='display:flex;gap:6px;align-items:center';left.append(cb,q);
+          const rt=el('div','irt');if(isAdmin()||can('acc')){const w=el('div','ipr');w.append(el('b',null,money(g.tot)));const d=el('small');d.dir='ltr';d.textContent=g.n+' × '+money(g.per);w.append(d);rt.append(w)}
+          r.append(left,mid,rt);odb.append(r);return}
         const r=el('div','irow'+(chk[ix]?' ok':''));
         const cb=el('input');cb.type='checkbox';cb.checked=!!chk[ix];cb.title='تم تجهيزه';cb.onchange=()=>{chk[ix]=cb.checked;r.classList.toggle('ok',cb.checked);upd();if(prepSet(l,chk))beepOk()};
         const q=el('div','iq'+(kartonN(i)?' kt':''),kartonN(i)?(+i.q||1)+' كرتون':isOil(i)||i.unit?qtxt(i):(+i.q||1)+' قطعة');const mid=el('div');
@@ -4661,15 +4683,25 @@ function buildCardV2(l){omCss();
     const odb=el('div','om-box');const chk=prepOf(l),seeP=isAdmin()||can('acc');const prog=el('div','prog');
     const upd=()=>{const k=items.filter((_,i)=>chk[i]).length;prog.textContent=k?('جُهّز '+k+' من '+items.length+' سطر'):''};
     if(rdy)odb.append(el('div','readybar','✅ كل الأصناف جاهزة'+(l.readyBy?' · 👤 '+l.readyBy:'')+' — '+agoTxt(l.readyAt)));
-    const OIL='🧭 الزيوت حسب مسار المستودع · Öle nach Laufweg',REST='فوارغ وإكسسوارات · Flakons & Zubehör',grp={};
+    const OIL='🧭 الزيوت حسب مسار المستودع · Öle nach Laufweg',REST='فوارغ وإكسسوارات · Flakons & Zubehör',grp={},SGp=setGroups(items),seenP=new Set();
     items.forEach((i,ix)=>{const key=isOil(i)?OIL:REST;(grp[key]=grp[key]||[]).push([i,ix])});
     {const tb2=el('div','oe-bar');
       if(!done){const eb=el('button','btn','تعديل الأصناف والكميات');eb.title='Positionen bearbeiten';eb.onclick=()=>{omEd={id:l.id,its:items.map((x,i)=>Object.assign({},x,{_ox:i}))};renderOrderModal()};tb2.append(eb)}
       if(!done&&!rdy&&grp[OIL]){const sb=el('button','btn primary','تحضير بالمسح · Mit Scan prüfen');sb.onclick=()=>pickStart(l);tb2.append(sb)}
       if(tb2.children.length)odb.append(tb2)}
     [OIL,REST].filter(k=>grp[k]).forEach(k=>{
-      odb.append(el('div','igrp',k+' · '+grp[k].reduce((s,x)=>s+qn(x[0]),0)));
+      odb.append(el('div','igrp',k+' · '+qnAll(grp[k].map(x=>x[0]))));
       grp[k].sort((a,b)=>k===OIL?(ivSortKey(itPlatz(a[0])).localeCompare(ivSortKey(itPlatz(b[0])))||String(a[0].t).localeCompare(String(b[0].t))):String(a[0].t).localeCompare(String(b[0].t))).forEach(([i,ix])=>{
+        if(i.st&&SGp.has(i.st.id)){const g=SGp.get(i.st.id);if(seenP.has(g.id))return;seenP.add(g.id);const f=g.fl||g.parts[0],all=()=>g.ix.every(j=>chk[j]);
+          const r=el('div','irow'+(all()?' ok':'')),cb=el('input');cb.type='checkbox';cb.checked=all();cb.title='تم تجهيزه';
+          cb.onchange=()=>{g.ix.forEach(j=>chk[j]=cb.checked);r.classList.toggle('ok',cb.checked);upd();if(prepSet(l,chk))beepOk()};
+          const q=el('div','iq'+(f.st.kart?' kt':''),g.n.toLocaleString('de-DE')+' طقماً'),mid=el('div');
+          {const src=(f.st&&f.st.img)||setSrc(f.sku||f.code)||imgOf(f);if(src)mid.append(mkImg(src,'ithumb'))}
+          mid.append(el('div','nm',g.lbl));{const d=el('div','cd',g.parts.map(x=>x.sku||x.code).filter(Boolean).join(' · '));d.dir='ltr';mid.append(d)}
+          mid.append(arEl(setAr(g)+(f.st.kart?' · '+(g.n/f.st.k)+' كرتون':'')));
+          const left=el('div');left.style.cssText='display:flex;gap:6px;align-items:center';left.append(cb,q);
+          const rt=el('div','irt');if(isAdmin()||can('acc')){const w=el('div','ipr');w.append(el('b',null,money(g.tot)));const d=el('small');d.dir='ltr';d.textContent=g.n+' × '+money(g.per);w.append(d);rt.append(w)}
+          r.append(left,mid,rt);odb.append(r);return}
         const r=el('div','irow'+(chk[ix]?' ok':''));
         const cb=el('input');cb.type='checkbox';cb.checked=!!chk[ix];cb.title='تم تجهيزه';cb.onchange=()=>{chk[ix]=cb.checked;r.classList.toggle('ok',cb.checked);upd();if(prepSet(l,chk))beepOk()};
         const q=el('div','iq'+(kartonN(i)?' kt':''),kartonN(i)?(+i.q||1)+' كرتون':isOil(i)||i.unit?qtxt(i):(+i.q||1)+' قطعة');const mid=el('div');
@@ -4729,7 +4761,20 @@ function omEditPane(l){const E=omEd,p=el('div','om-pane'),box=el('div','om-box o
   const lineNet=it=>(+it.price||0)*(+it.q||1)*(1-(itRab(it)||0)/100);
   const draw=()=>{list.textContent='';
     if(!E.its.length)list.append(el('div','xf-empty','لا أصناف – أضف صنفاً بالأسفل'));
-    E.its.forEach((it,k)=>{const r=el('div','oe-row'+(it._new?' nw':''));
+    const SG=setGroups(E.its),seen=new Set(),canP=isAdmin()||can('new');
+    E.its.forEach((it,k)=>{if(it.st&&SG.has(it.st.id)){const g=SG.get(it.st.id);if(seen.has(g.id))return;seen.add(g.id);
+        const f=g.fl||g.parts[0],r=el('div','oe-row'+(g.parts.some(x=>x._new)?' nw':'')),m=el('div','oe-m'),im=el('div','oe-img');
+        {const src=(f.st&&f.st.img)||setSrc(f.sku||f.code)||imgOf(f);if(src)im.append(mkImg(src,'oe-th'));else im.classList.add('no')}
+        m.append(el('div','nm',g.lbl));{const d=el('div','cd',setAr(g));m.append(d)}{const cd=el('div','cd',g.parts.map(x=>x.sku||x.code).filter(Boolean).join(' · '));cd.dir='ltr';cd.style.textAlign='right';m.append(cd)}
+        const per=f.st.kart?f.st.k:1,st=el('div','oe-st'),mi=el('button',null,'−'),qi=el('input'),pl=el('button',null,'+');mi.type=pl.type='button';qi.type='number';qi.inputMode='numeric';qi.min=String(per);qi.step=String(per);qi.value=String(g.n);
+        const sq=v=>{v=Math.max(per,Math.round((+v||per)/per)*per);setScale(g,v);draw()};mi.onclick=()=>sq(g.n-per);pl.onclick=()=>sq(g.n+per);qi.onchange=()=>sq(qi.value);st.append(mi,qi,pl);
+        const un=el('span','oe-u',f.st.kart?'طقماً ('+(g.n/per)+' كرتون)':'طقماً');let pr;
+        if(canP){pr=el('div','oe-pc');const pw=el('label','oe-pi'+(f.st.manP?' chg':'')),pin=el('input');pin.type='number';pin.inputMode='decimal';pin.min='0';pin.step='0.01';pin.value=String(Math.round(g.per*100)/100);pin.title='السعر الصافي للطقم الواحد';
+          pin.onchange=()=>{const v=String(pin.value).replace(',','.').trim();if(v===''||!isFinite(+v)){draw();return}setPerApply(g,Math.max(0,+v));draw()};pin.onkeydown=e=>{if(e.key==='Enter')pin.blur()};
+          pw.append(pin,el('i',null,'€'));pr.append(pw,el('small',null,'= '+money(g.parts.reduce((a,x)=>a+lineNet(x),0))))}else pr=el('span','oe-p',money(g.parts.reduce((a,x)=>a+lineNet(x),0)));
+        const x=el('button','oe-x','✕');x.type='button';x.title='حذف الطقم';x.onclick=()=>{if(!confirm('حذف الطقم بالكامل؟'))return;const ids=new Set(g.parts);E.its=E.its.filter(y=>!ids.has(y));draw()};
+        r.append(im,m,st,un,pr,x);list.append(r);return}
+      const r=el('div','oe-row'+(it._new?' nw':''));
       const m=el('div','oe-m'),cdE=el('div','cd',[it.size,it.tier,it.code].filter(Boolean).join(' · '));cdE.dir='ltr';cdE.style.textAlign='right';m.append(el('div','nm',it.t),cdE);
       const im=el('div','oe-img');try{let src=imgOf(it);
         if(!src&&/alkohol|alcohol|ethanol/i.test(it.t)){const pc=(catalog||[]).find(q=>q.i&&/alkohol|alcohol|ethanol/i.test(q.t)&&(/denat/i.test(it.t)===/denat/i.test(q.t)))||(catalog||[]).find(q=>q.i&&/alkohol|alcohol|ethanol/i.test(q.t));src=pc?pc.i:''}
@@ -4749,10 +4794,10 @@ function omEditPane(l){const E=omEd,p=el('div','om-pane'),box=el('div','om-box o
         pin.onchange=()=>{const v=String(pin.value).replace(',','.').trim();if(v===''){draw();return}else{const n=Math.max(0,Math.round(+v*10000)/10000);if(!isFinite(n))return;it.price=n;it.pm=1}draw()};pin.onkeydown=e=>{if(e.key==='Enter')pin.blur()};
         pw.append(pin,el('i',null,'€'));pr.append(pw,el('small',null,'= '+money(lineNet(it))))}
       else pr=el('span','oe-p',money(lineNet(it)));
-      const x=el('button','oe-x','✕');x.type='button';x.title='حذف الصنف';x.onclick=()=>{E.its.splice(k,1);draw()};
+      const x=el('button','oe-x','✕');x.type='button';x.title='حذف الصنف';x.onclick=()=>{E.its=E.its.filter(y=>y!==it);draw()};
       r.append(im,m,st,un,pr,x);list.append(r)});
     const orig=JSON.stringify(l.items||[]),now=JSON.stringify(E.its.map(x=>{const y=Object.assign({},x);delete y._ox;delete y._new;return y}));
-    sumL.textContent=E.its.length+' صنف · '+money(E.its.reduce((s,it)=>s+lineNet(it),0))+(orig===now?'':' · تغييرات غير محفوظة');sv.disabled=orig===now};
+    sumL.textContent=E.its.filter(x=>!x.st||!x.st.id||x.st.role==='fl').length+' صنف · '+money(E.its.reduce((s,it)=>s+lineNet(it),0))+(orig===now?'':' · تغييرات غير محفوظة');sv.disabled=orig===now};
   /* hinzufügen: Suche → Ergebnis-Karten mit allen Größen/Qualitäten, ein Tipp fügt hinzu */
   const ad=el('div','oe-add'),sr=el('div','oe-srch'),pi=el('input');pi.type='search';pi.placeholder='ابحث عن صنف: الاسم التجاري، الاسم الأصلي أو الكود';pi.autocomplete='off';pi.setAttribute('enterkeyhint','search');
   {const ic=el('span','oe-ic');ic.innerHTML='<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>';sr.append(ic,pi)}
