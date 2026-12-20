@@ -3,7 +3,7 @@
 <head>
 <base target="_top">
 <meta charset="utf-8">
-<meta name="fh-build" content="295">
+<meta name="fh-build" content="296">
 <meta name="fh-ui" content="v2">
 <meta name="robots" content="noindex, nofollow">
 <title>Fragrance Hub Showroom</title>
@@ -1031,6 +1031,11 @@ header .row .btn.small{min-height:38px}
 .om-box>h4 .sp{flex:1}
 .dl-n{display:grid;grid-template-columns:160px 1fr;gap:14px;align-items:end}.dl-n label{display:flex;flex-direction:column;gap:4px}.dl-n label span{font-size:12.5px;color:var(--muted);font-weight:600}.dl-n b{font-size:17px;padding:10px 0;direction:ltr;text-align:right}
 .dl-ok{display:flex;align-items:center;gap:6px;flex-wrap:wrap;background:#DDF1E5;color:var(--ok);border-radius:var(--r-sm);padding:10px 12px;font-weight:700;margin-bottom:10px}.dl-ok .ico{width:18px;height:18px;stroke-width:3}
+
+/* Mengenfelder: Zahlen immer vollständig sichtbar (kein Innenabstand, keine Pfeile) */
+.pc-qty input,.oe-st input,.so-qty input,input.qn,input.lsq,.mix-r input{padding:0 4px!important;min-width:64px;text-align:center;font-variant-numeric:tabular-nums;-moz-appearance:textfield;appearance:textfield}
+.pc-qty input{width:84px!important}.oe-st input{width:72px!important}.so-qty input{width:70px!important}
+.pc-qty input::-webkit-inner-spin-button,.pc-qty input::-webkit-outer-spin-button,.oe-st input::-webkit-inner-spin-button,.oe-st input::-webkit-outer-spin-button,.so-qty input::-webkit-inner-spin-button,.so-qty input::-webkit-outer-spin-button,input.qn::-webkit-inner-spin-button,input.qn::-webkit-outer-spin-button,input.lsq::-webkit-inner-spin-button,input.lsq::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
 </style>
 </head>
 <body>
