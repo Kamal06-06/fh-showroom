@@ -3,7 +3,7 @@
 <head>
 <base target="_top">
 <meta charset="utf-8">
-<meta name="fh-build" content="296">
+<meta name="fh-build" content="297">
 <meta name="fh-ui" content="v2">
 <meta name="robots" content="noindex, nofollow">
 <title>Fragrance Hub Showroom</title>
@@ -1036,6 +1036,10 @@ header .row .btn.small{min-height:38px}
 .pc-qty input,.oe-st input,.so-qty input,input.qn,input.lsq,.mix-r input{padding:0 4px!important;min-width:64px;text-align:center;font-variant-numeric:tabular-nums;-moz-appearance:textfield;appearance:textfield}
 .pc-qty input{width:84px!important}.oe-st input{width:72px!important}.so-qty input{width:70px!important}
 .pc-qty input::-webkit-inner-spin-button,.pc-qty input::-webkit-outer-spin-button,.oe-st input::-webkit-inner-spin-button,.oe-st input::-webkit-outer-spin-button,.so-qty input::-webkit-inner-spin-button,.so-qty input::-webkit-outer-spin-button,input.qn::-webkit-inner-spin-button,input.qn::-webkit-outer-spin-button,input.lsq::-webkit-inner-spin-button,input.lsq::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+
+/* Aufräumen: Radio-Karte auf der Startseite (Radio bleibt über die runde Taste), deutsche Unterzeilen in Menü und Überschriften */
+#hq-rd{display:none!important}
+.nv .t small,.ln-head h2>small,.lane-h small{display:none!important}
 </style>
 </head>
 <body>
@@ -4904,7 +4908,7 @@ function renderLane(k){k=k||lnCur;lnCur=k;const L=LN[k],v=$('view-lane');if(!v||
   const keepQ=v.querySelector('.ln-q'),hadFocus=keepQ&&document.activeElement===keepQ;
   v.textContent='';const f=lnFilter[k],c=lnCounts(k),s=sodNow();
   const h=el('div','ln-head'),h2=el('h2');h2.append(ico(L.ic,'h'),L.t,el('small',null,L.de));h.append(h2,el('span','sp'));
-  if(k==='ship'&&can('shop')){const n0=el('button','btn','ملصق DHL جديد');n0.title='ملصق لأي مستلم بدون طلب';n0.onclick=()=>vzPaket();h.append(n0);const b=el('button','btn primary','ملصقات DHL لكل الطلبات');b.title='ملصقات DHL لكل طلبات الشحن بدون ملصق';b.onclick=()=>apBulkDhl();h.append(b);
+  if(k==='ship'&&can('shop')){const n0=el('button','btn','ملصق DHL Paket');n0.title='ملصق لأي مستلم بدون طلب – ألمانيا والاتحاد الأوروبي';n0.onclick=()=>vzPaket();h.append(n0);const nx=el('button','btn','ملصق DHL Express');nx.title='ملصق بدون طلب – كل دول العالم';nx.onclick=()=>xFrei();h.append(nx);const b=el('button','btn primary','ملصقات DHL لكل الطلبات');b.title='ملصقات DHL لكل طلبات الشحن بدون ملصق';b.onclick=()=>apBulkDhl();h.append(b);
     const a=el('button','btn','أرشيف الشحنات');a.onclick=()=>vzOpen();h.append(a)}
   v.append(h);
   const tb=el('div','ln-tabs');LN_F.forEach(([id,t,de])=>{const b=el('button',(id===f?'on':'')+(id==='done'?' dn':''));b.append(id==='done'?'✓ '+t:t,el('i',null,String(c[id])));b.title=de;b.onclick=()=>{lnFilter[k]=id;lnMore[k]=0;renderLane(k)};tb.append(b)});v.append(tb);
@@ -5013,8 +5017,8 @@ function homeTop(){const d=new Date(),h=d.getHours(),who=WHO();
     if(foot){const f=el('div','lane-f'+(footCls?' '+footCls:''),foot);c.append(f)}box.append(c)};
   if(can('wh')){const p=lnCounts('pick');card('pk','pick','الاستلام من الصالة','Abholung',()=>lnGo('pick'),[[p.today,'جديد اليوم','new',()=>lnGo('pick','today')],[p.prep,'قيد التحضير','att',()=>lnGo('pick','prep')],[p.ready,'جاهزة للتسليم','ok',()=>lnGo('pick','ready')]],p.late?'⚠️ '+p.late+' طلب ينتظر منذ أكثر من يوم':'كل الطلبات في وقتها ✓',p.late?'warn':'');
     const s=lnCounts('ship'),cut=shipCut();card('sp','ship','طلبات العملاء للشحن','Kundenaufträge · Versand',()=>lnGo('ship'),[[s.today,'جديد اليوم','new',()=>lnGo('ship','today')],[s.prep,'بدون ملصق','att',()=>lnGo('ship','prep')],[s.ready,'الملصق جاهز','ok',()=>lnGo('ship','ready')]],(cut.t==='باقي لشحن اليوم'?'⏱️ باقي لشحن اليوم '+cut.v:'🚚 الشحن القادم: '+cut.v),cut.cls==='warn'?'warn':'')}
-  {let sx=$('h-shipx');if(!sx){sx=el('div','shipx');sx.id='h-shipx';box.after(sx)}sx.textContent='';sx.hidden=!can('shop');
-    if(can('shop')){const t=el('div','sx-t');t.append(el('b',null,'شحن بدون طلب'),el('small',null,'Versand ohne Auftrag · أصناف ناقصة · عينات'));sx.append(t);
+  {let sx=$('h-shipx');if(!sx){sx=el('div','shipx');sx.id='h-shipx';box.after(sx)}sx.textContent='';sx.hidden=true;/* „Versand ohne Auftrag“ jetzt nur noch in »طلبات العملاء للشحن« */
+    if(false){const t=el('div','sx-t');t.append(el('b',null,'شحن بدون طلب'),el('small',null,'Versand ohne Auftrag · أصناف ناقصة · عينات'));sx.append(t);
       const bt=(ic,a,d,fn,cls)=>{const x=el('button','sx'+(cls?' '+cls:''));const i=el('span','sx-ic');i.append(ico(ic));const tx=el('span');tx.append(el('b',null,a),el('small',null,d));x.append(i,tx);x.onclick=fn;sx.append(x)};
       bt('ship','DHL Paket','ألمانيا · دول الاتحاد الأوروبي',()=>vzPaket());bt('globe','DHL Express','كل دول العالم',()=>xFrei(),'x');
       const ar=el('button','sx-ar','أرشيف الشحنات ‹');ar.onclick=()=>vzOpen();sx.append(ar)}}
@@ -6398,7 +6402,7 @@ function ivRender(){
 function ivRow(x){
   const r=el('div','ivrow'+(ivDone(x)?' done':''));r.dataset.key=x.key;
   const a=el('button','ivaddr'+(x.platz?'':' none'),x.platz||'بدون مكان');if(!x.platz)a.append(el('span','de',' ohne Fach'));a.title='تعيين / تغيير المكان · Fach festlegen / ändern';a.onclick=()=>ivPlatzEdit(x);
-  const info=el('div','ivinfo');info.append(el('div','ivname',x.orig||x.title||x.code));if(x.orig&&x.title&&x.title!==x.orig)info.append(el('div','ivtn',x.title));
+  const info=el('div','ivinfo');info.append(el('div','ivname',x.title||x.orig||x.code));if(x.orig&&x.title&&x.title!==x.orig)info.append(el('div','ivtn',x.orig));
   const c=el('div','ivcode');c.append(el('span',null,x.code));if(x.tier)c.append(el('span','ivq '+ivLetter(x.tier),x.tier));
   c.append(el('span',null,'· الرصيد / Bestand '+ivFmt(x.bestand,x.unit)));info.append(c);
   if(x.err&&!ivDone(x))info.append(el('div','ivdiff','⚠️ لم يُحفظ · nicht gespeichert: '+x.err));
