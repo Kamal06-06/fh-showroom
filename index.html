@@ -3,7 +3,7 @@
 <head>
 <base target="_top">
 <meta charset="utf-8">
-<meta name="fh-build" content="298">
+<meta name="fh-build" content="299">
 <meta name="fh-ui" content="v2">
 <meta name="robots" content="noindex, nofollow">
 <title>Fragrance Hub Showroom</title>
@@ -1469,7 +1469,7 @@ function errLog(m,where){try{m=String(m||'').slice(0,400);if(!m||!PIN||IN_GAS)re
 function forceLogout(){if(window._fhOut)return;window._fhOut=1;try{sessionStorage.clear()}catch(e){}LS.set('pin','');LS.set('me',{user:'',admin:false});IDB.set('liste',null).finally(()=>location.reload())}
 async function srv(action,a,b,c,x){try{return await srv0(action,a,b,c,x)}catch(e){const m=String(e&&e.message||e);if(/^(PIN|GERAET_WARTET|GERAET_GESPERRT)$/.test(m)&&PIN&&LS.get('pin','')===PIN)forceLogout();
   else if(!e.net&&!/^(PIN|GERAET_|NUR_INHABER|SO_PW|SO_KEIN|KAP_)/.test(m)&&!/invoked too many times|zu häufig aufgerufen/i.test(m)&&action!=='err_log')errLog('Server '+action+': '+m,'srv');throw e}}
-async function srv0(action,a,b,c,x){let last;for(let i=0;i<4;i++){try{return await srv1(action,a,b,c,x)}catch(e){last=e;const em=String(e.message||e);if(/invoked too many times|zu häufig aufgerufen|Bandbreite|quota/i.test(em)||!/lock|تأمين|sperr|time[d ]?out|zeitüber|exceeded|too many|Unexpected token|NET 5\d\d/i.test(em)||i===3)throw e;await new Promise(r=>setTimeout(r,2500*(i+1)))}}throw last}
+async function srv0(action,a,b,c,x){let last;for(let i=0;i<4;i++){try{return await srv1(action,a,b,c,x)}catch(e){last=e;const em=String(e.message||e);const netOk=/Adresse nicht verfügbar|Address unavailable/i.test(em)&&(/auth\/ropc|validate=true|\/track\//.test(em)||/^(dhl_vor|dhl_track)$/.test(action));if(netOk&&i<2){await new Promise(r=>setTimeout(r,2000*(i+1)));continue}if(/invoked too many times|zu häufig aufgerufen|Bandbreite|quota/i.test(em)||!/lock|تأمين|sperr|time[d ]?out|zeitüber|exceeded|too many|Unexpected token|NET 5\d\d/i.test(em)||i===3)throw e;await new Promise(r=>setTimeout(r,2500*(i+1)))}}throw last}
 let db=null, mcp=null, dl=null, catalog=[], lists=[], lastSent=null, editing=null;
 let waNum=LS.get('wa','');
 let customers=[], debts=[], offers=[], focusId=null, imgs={};let editOffer=LS.get('editOffer',null);
@@ -7795,12 +7795,12 @@ function soBulkLs(list){openSheet('📋 قوائم التحضير · Lieferschei
 function soBulkDhl(list,opt){opt=opt||{};const AP=!!opt.ap,lab=o=>o.ap?o.nr:'#'+soNr(o);openSheet(AP?'📦 ملصقات DHL · طلبات الصالة':'📦 ملصقات DHL شحن داخلي',async b=>{soCss();sheetBack=AP?null:soBackTo(null);
   const st=el('p','hint','جاري تجهيز العناوين والأوزان…');b.append(st);
   const res=new Array(list.length);let k=0,done=0;
-  await Promise.all(Array.from({length:4},async()=>{while(k<list.length){const i=k++;try{res[i]=await soCall('dhl_vor',{id:list[i].id,adr:list[i].adr,kg:list[i].kg})}catch(e){res[i]={err:dhlErr(e)}}done++;st.textContent='جاري التجهيز… '+done+' / '+list.length}}));
+  await Promise.all(Array.from({length:4},async()=>{while(k<list.length){const i=k++;try{res[i]=dhlPlzCheck(await soCall('dhl_vor',{id:list[i].id,adr:list[i].adr,kg:list[i].kg}))}catch(e){res[i]={err:dhlErr(e)}}done++;st.textContent='جاري التجهيز… '+done+' / '+list.length}}));
   if(res.some(r=>r&&r.bereit===false)){st.textContent='لم تُضبط بيانات DHL بعد.';if(isAdmin()){const x=el('button','btn primary','⚙️ إعدادات DHL');x.onclick=()=>dhlSetup();b.append(x)}return}
   st.textContent='تأكد من الوزن الكلي (مع التغليف) وعدد الطرود لكل طلب – يُقسَم الوزن على الطرود بالتساوي. الطلبات التي عليها ملاحظة في العنوان غير محددة تلقائياً – صحّحها أولاً (✏️ تعديل العنوان).';
   const rows=[];
   list.forEach((o,i)=>{const v=res[i]||{},r=el('label','so-pick'),cb=document.createElement('input');cb.type='checkbox';
-    const has=v.dhl&&v.dhl.nr,warn=(v.warn||[]).concat(v.err?[v.err]:[]);cb.checked=!AP&&!has&&!warn.length;cb.disabled=!!has||!!v.err;
+    const has=v.dhl&&v.dhl.nr,warn=(v.warn||[]).concat(v.err?[v.err]:[]);cb.checked=!AP&&!has&&!warn.length;cb.disabled=!!has||!!v.err||!!v.plzBad;
     const inf=el('div');inf.append(el('b',null,lab(o)+' · '+(o.kunde||o.name)));if(o.when)inf.append(el('div','ad',o.when));
     const e=v.empf||{};inf.append(el('div','ad',e.lockerID?'Packstation '+e.lockerID+' · '+e.postalCode+' '+e.city:e.retailID?'Postfiliale '+e.retailID+' · '+e.postalCode+' '+e.city:((e.addressStreet||'')+' '+(e.addressHouse||'❓')+', '+(e.postalCode||'')+' '+(e.city||'')).trim()));
     if(has)inf.append(el('div','ad','✅ يوجد ملصق: '+v.dhl.nr));warn.forEach(w=>inf.append(el('div','status err','⚠️ '+w)));if(o.editAdr&&(v.err||warn.length)){const ea=el('button','btn small','✏️ العنوان');ea.onclick=e=>{e.preventDefault();o.editAdr()};inf.append(ea)}
@@ -7830,7 +7830,7 @@ function soBulkDhl(list,opt){opt=opt||{};const AP=!!opt.ap,lab=o=>o.ap?o.nr:'#'+
 /* ---------- 📦 DHL Paket (Inland): Versandetikett direkt aus «طلبات المتجر» – kostenpflichtig erst nach Bestätigung, kein Einfluss auf Lager ---------- */
 const b64Blob=(b64,t)=>{const bin=atob(b64),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return new Blob([u],{type:t||'application/pdf'})};
 const dhlTrack=nr=>'https://www.dhl.de/de/privatkunden/pakete-empfangen/verfolgen.html?piececode='+encodeURIComponent(nr);
-const dhlErr=e=>{const m=String(e&&e.message||e);return /DHL_LAEUFT/.test(m)?'⏳ يُنشأ ملصق لهذا الطلب الآن – انتظر ثوانٍ ثم حدّث':/DHL_BESCHAEFTIGT/.test(m)?'الخادم مشغول لحظياً – اضغط مرة أخرى':/DHL_NICHT_EINGERICHTET/.test(m)?'لم تُضبط بيانات DHL بعد':/NUR_INHABER/.test(m)?'للمدير فقط':m};
+const dhlErr=e=>{const m=String(e&&e.message||e);return /Adresse nicht verfügbar|Address unavailable/i.test(m)?'📡 تعذّر الاتصال بـ DHL مؤقتاً – لم يُنشأ ملصق. اضغط مرة أخرى بعد لحظات':/DHL_LAEUFT/.test(m)?'⏳ يُنشأ ملصق لهذا الطلب الآن – انتظر ثوانٍ ثم حدّث':/DHL_BESCHAEFTIGT/.test(m)?'الخادم مشغول لحظياً – اضغط مرة أخرى':/DHL_NICHT_EINGERICHTET/.test(m)?'لم تُضبط بيانات DHL بعد':/NUR_INHABER/.test(m)?'للمدير فقط':m};
 function dhlSetup(after){openSheet('🚚 إعدادات DHL Paket',async b=>{
   const st=el('p','hint','جاري التحميل…');b.append(st);let s;
   try{s=await soCall('dhl_status')}catch(e){st.textContent='⚠️ '+dhlErr(e);return}
@@ -7997,7 +7997,9 @@ function apDhlAdr(l,o){const X=l.lief==='ab';openSheet((X?'✈️ عنوان ا�
     delete dhlVorC[o.id];o.adr=x;l.dhlAdr=x;try{db.doc('lists/'+l.id).update({dhlAdr:x}).catch(()=>{})}catch(e){}if(X)apDhlx(l);else dhlSheet(o,null)}})}
 /* DHL-Vorbereitung schon beim Öffnen des Auftrags im Hintergrund holen → Fenster geht sofort auf */
 const dhlVorC={};
-function dhlVorGet(o,fresh){const k=o.id,c=dhlVorC[k];if(!fresh&&c&&Date.now()-c.t<90e3)return c.p;const p=soCall('dhl_vor',{id:o.id,adr:o.adr,kg:o.kg});dhlVorC[k]={t:Date.now(),p};p.catch(()=>{delete dhlVorC[k]});return p}
+/* DE-Postleitzahl muss 5 Ziffern haben – sonst gar nicht erst an DHL schicken */
+function dhlPlzCheck(v){if(!v||!v.empf||v.plzBad)return v;const de=(v.land||'DE')==='DE'&&v.prod!=='V54EPAK',z=String(v.empf.postalCode||'').trim();if(de&&!/^\d{5}$/.test(z)){v.plzBad=true;v.warn=(v.warn||[]).concat(['الرمز البريدي «'+(z||'—')+'» غير صحيح – في ألمانيا 5 أرقام. صحّح العنوان قبل إنشاء الملصق.'])}return v}
+function dhlVorGet(o,fresh){const k=o.id,c=dhlVorC[k];if(!fresh&&c&&Date.now()-c.t<90e3)return c.p;const p=soCall('dhl_vor',{id:o.id,adr:o.adr,kg:o.kg}).then(dhlPlzCheck);dhlVorC[k]={t:Date.now(),p};p.catch(()=>{delete dhlVorC[k]});return p}
 /* 📸 Foto vom Paketinhalt vor dem Etikett (Pflicht) – Fotos liegen in Google Drive (upload2), die IDs am Auftrag
    (Showroom: lists/<id>.pakFoto · Shopify: Stand pakFoto); bei DHL-Schadensanzeigen automatisch angehängt */
 const driveIdOf=u=>{const m=/[-\w]{25,}/.exec(String(u||''));return m?m[0]:''};
@@ -8077,7 +8079,7 @@ function dhlSheet(o,after){openSheet('📦 DHL Paket · '+o.nr,async b=>{soCss()
     c.append(el('div','status err',r.vorschlag?'🔎 قد يكون في اسم الشارع خطأ – هل تقصد: '+(r.vorschlag+r.rest).trim()+'؟ صحّح العنوان قبل إنشاء الملصق.':'⚠️ الشارع غير موجود في هذا الرمز البريدي – تأكّد من العنوان قبل إنشاء الملصق.'))}).catch(()=>{});
   const opt=nur=>({id:o.id,nr:o.nr,adr:o.adr,kgs:kb.kgs(),kg:kb.kgs()[0],prod:pd.value,nurPruefen:nur,druck:dr.checked,shopify:sp.checked&&!o.ap});
   chk.onclick=async()=>{chk.disabled=true;say('جاري الفحص عند DHL…');try{const r=await soCall('dhl_label',opt(true));say((r.ok?'✅ DHL يقبل العنوان والبيانات':'❌ DHL لا يقبل البيانات')+(r.msgs.length?'\n'+r.msgs.join('\n'):''),!r.ok)}catch(x){say('⚠️ '+dhlErr(x),1)}chk.disabled=false};
-  go.onclick=async()=>{const x=opt(false);if(!pfb.ok())return say('📸 صوّر محتوى الطرد أولاً – بدون صورة لا يمكن إنشاء الملصق',1);if(x.kgs.some(k=>!(k>0)))return say('أدخل الوزن',1);
+  go.onclick=async()=>{const x=opt(false);if(v.plzBad)return say('⚠️ الرمز البريدي غير صحيح (5 أرقام في ألمانيا) – صحّح العنوان أولاً',1);if(!pfb.ok())return say('📸 صوّر محتوى الطرد أولاً – بدون صورة لا يمكن إنشاء الملصق',1);if(x.kgs.some(k=>!(k>0)))return say('أدخل الوزن',1);
     if(!confirm('إنشاء '+(x.kgs.length>1?x.kgs.length+' ملصقات':'ملصق')+' DHL مدفوع؟\n\n'+o.nr+' · '+(e.name1||e.name)+'\n'+x.kgs.map((k,i)=>(x.kgs.length>1?'طرد '+(i+1)+': ':'')+k+' kg').join('\n')+' · '+(x.prod==='V54EPAK'?'Europaket':x.prod==='V62KP'?'Kleinpaket':'Paket')+'\n\nيُحسب كل ملصق عند تسليم الطرد لـ DHL.'))return;
     go.disabled=chk.disabled=true;say('جاري إنشاء الملصق…');
     try{const r=await soCall('dhl_label',x);setStand(r.dhl||{nr:r.nrs?r.nrs[0]:r.nr,at:Date.now(),kg:x.kgs[0],prod:x.prod,shopify:r.shopify});
@@ -8624,7 +8626,7 @@ function xFrei(prev){if(!can('shop'))return toast('لا تملك صلاحية ا
 /* ---------- ✈️ DHL Express (Ausland) – MyDHL API ---------- */
 const dhlxCall=async(op,o)=>{const id=String(o&&o.id||''),x=id.startsWith('AP-')&&AP_X[id]?{ap:AP_X[id]}:{};const r=await soCall('dhlx',Object.assign({op},o||{},x));try{await apXSync(op,o,r)}catch(e){}return r};
 const dhlxTrack=nr=>'https://www.dhl.com/de-de/home/tracking/tracking-express.html?submit=1&tracking-id='+encodeURIComponent(nr);
-const dhlxErr=e=>{const m=String(e&&e.message||e);return /DHL_LAEUFT/.test(m)?'⏳ تُنشأ شحنة لهذا الطلب الآن – انتظر ثوانٍ ثم حدّث':/DHL_BESCHAEFTIGT/.test(m)?'الخادم مشغول لحظياً – اضغط مرة أخرى':/DHLX_NICHT_EINGERICHTET/.test(m)?'لم تُضبط بيانات DHL Express بعد':/NUR_INHABER/.test(m)?'للمدير فقط':m};
+const dhlxErr=e=>{const m=String(e&&e.message||e);return /Adresse nicht verfügbar|Address unavailable/i.test(m)?'📡 تعذّر الاتصال بـ DHL مؤقتاً – لم يُنشأ شحنة. اضغط مرة أخرى بعد لحظات':/DHL_LAEUFT/.test(m)?'⏳ تُنشأ شحنة لهذا الطلب الآن – انتظر ثوانٍ ثم حدّث':/DHL_BESCHAEFTIGT/.test(m)?'الخادم مشغول لحظياً – اضغط مرة أخرى':/DHLX_NICHT_EINGERICHTET/.test(m)?'لم تُضبط بيانات DHL Express بعد':/NUR_INHABER/.test(m)?'للمدير فقط':m};
 function dhlxSetup(){openSheet('✈️ إعدادات DHL Express',async b=>{soCss();
   const st=el('p','hint','جاري التحميل…');b.append(st);let s;
   try{s=await dhlxCall('status')}catch(e){st.textContent='⚠️ '+dhlxErr(e);return}
